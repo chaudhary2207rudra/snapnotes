@@ -108,68 +108,65 @@ function create(){
   <h2>Create new deck</h2><p class="sub">Paste your notes and we’ll turn them into 10 flashcards.</p>
   <label for="cat">Exam category</label><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
   <label for="title">Deck title</label><input id="title" maxlength="60" placeholder="e.g. Chapter 5: Human Digestion">
-  <label for="notes">Study notes</label>
-  <div id="snap" class="hide"><div class="two"><button type="button" class="btn amber" id="cam">📷 Snap notes</button><button type="button" class="btn ghost" id="pick">Upload photo</button></div>
+  <label>Photo of your notes</label>
+  <div id="snap"><div class="two"><button type="button" class="btn amber" id="cam">📷 Snap notes</button><button type="button" class="btn ghost" id="pick">Upload photo</button></div>
   <input type="file" id="f1" accept="image/*" capture="environment" class="hide"><input type="file" id="f2" accept="image/*" multiple class="hide">
-  <div class="thumbs" id="thumbs"></div><div class="note" id="snapmsg" role="status">Photograph handwritten or printed notes (up to 4 photos). The text lands in the box below so you can edit it.</div></div>
-  <textarea id="notes" placeholder="Paste your notes here (at least a few sentences)"></textarea>
+  <div class="thumbs" id="thumbs"></div><div class="note" id="snapmsg" role="status">Photograph handwritten or printed notes (up to 4 photos). The app reads the text for you.</div></div>
+  <textarea id="notes" class="hide" aria-hidden="true" tabindex="-1"></textarea>
   <div class="err" id="err" role="alert"></div>
   <button class="btn" id="gen">Generate Flashcards with AI</button>
-  <details style="margin-top:14px"><summary class="note" style="cursor:pointer">Gemini API key (needed for camera and AI cards)</summary>
-  <input id="key" type="password" placeholder="Paste your Gemini API key" value="${esc(load("sn_key",""))}" autocomplete="off">
-  <p class="note">Your key stays in this browser. If Gemini can’t be reached, SnapNotes builds cards from your notes on this device instead.</p></details>`;
+  `;
   $("#back").onclick=home;
   initSnap();
   $("#gen").onclick=async()=>{
     const title=$("#title").value.trim(),notes=$("#notes").value.trim(),cat=$("#cat").value,err=$("#err");
     if(!title){err.textContent="Add a deck title.";return}
-    if(notes.length<80){err.textContent="Paste a few more sentences of notes (at least 80 characters).";return}
-    const key=$("#key").value.trim();save("sn_key",key);err.textContent="";
+    if(notes.length<80){err.textContent="Snap a clear photo of your notes first.";return}
+    err.textContent="";
     const b=$("#gen");b.disabled=true;b.textContent="Generating cards…";
-    let cards=null,used="Gemini";
-    if(key){try{cards=await gemini(key,cat,notes)}catch(e){cards=null}}
+    let cards=null,used="AI";
+    try{cards=await workerCards(cat,notes)}catch(e){cards=null}
     if(!cards||!cards.length){cards=local(notes);used="local"}
     if(!cards.length){err.textContent="Couldn’t find enough facts in these notes. Try pasting longer, full-sentence notes.";b.disabled=false;b.textContent="Generate Flashcards with AI";return}
     const d={id:"d"+Date.now(),title,cat,cards};decks.unshift(d);persist();
-    study(d,used==="local"&&key?"Gemini couldn’t be reached, so these cards were made on your device.":"");
+    study(d,"");
   };
 }
 async function initSnap(){
   const OCR_PROMPT="Transcribe all the study notes in these photos into plain text, in reading order. Keep headings, formulas and lists. Do not add, summarise or explain anything. If no readable text is visible, reply exactly NO_TEXT. Output only the transcription.";
   let sample=null,ok=false;
-  try{sample=await claude.use("sample");ok=!!(sample&&(await sample.limits()).images)}catch(e){}
-  $("#snap").classList.remove("hide");
   const msg=$("#snapmsg"),ta=$("#notes");
   $("#cam").onclick=()=>$("#f1").click();
   $("#pick").onclick=()=>$("#f2").click();
+  try{if(window.claude){sample=await claude.use("sample");ok=!!(sample&&(await sample.limits()).images)}}catch(e){}
   const run=async files=>{
     files=[...files].slice(0,4);if(!files.length)return;
     const th=$("#thumbs");th.innerHTML="";const blobs=[];
     for(const f of files){const b=await shrink(f);blobs.push(b);const im=new Image();im.src=URL.createObjectURL(b);im.alt="Captured notes";th.appendChild(im)}
     msg.textContent="Reading your notes…";$("#cam").disabled=$("#pick").disabled=true;
     try{
-      const text=ok?(await sample(OCR_PROMPT,{images:blobs,cache:false})).text:await geminiOCR(blobs,OCR_PROMPT);
+      const text=ok?(await sample(OCR_PROMPT,{images:blobs,cache:false})).text:await readPhotos(blobs);
       const t=(text||"").trim();
       if(!t||t==="NO_TEXT")msg.textContent="Couldn’t read any text. Retake the photo in good light with the page flat and filling the frame.";
-      else{ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;msg.textContent="Notes added. Check the text, then generate your flashcards."}
-    }catch(e){msg.textContent=e&&e.code==="nokey"?"To read photos, add your free Gemini API key in the box below. Get one at aistudio.google.com/app/apikey.":e&&e.code==="not_granted"?"Allow Claude to read photos to use Snap notes, or paste your notes instead.":"Couldn’t read the photo right now. Try again or paste your notes."}
+      else{ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;msg.textContent="Notes read. Now generate your flashcards."}
+    }catch(e){msg.textContent=e&&e.code==="nosetup"?"This app isn’t connected to its photo reader yet. Ask the app owner to finish setup.":e&&e.code==="not_granted"?"Allow Claude to read photos to use Snap notes.":"Couldn’t read the photo right now. Try again."}
     $("#cam").disabled=$("#pick").disabled=false;$("#f1").value="";$("#f2").value="";
   };
   $("#f1").onchange=e=>run(e.target.files);$("#f2").onchange=e=>run(e.target.files);
 }
 function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),"image/jpeg",.85)};img.onerror=()=>res(file);img.src=u})}
 const b64=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.readAsDataURL(b)});
-async function geminiOCR(blobs,prompt){
-  const field=document.getElementById("key"),key=((field&&field.value)||load("sn_key","")).trim();
-  if(!key){const d=document.querySelector("details");if(d)d.open=true;const e=new Error("nokey");e.code="nokey";throw e}
-  save("sn_key",key);
-  const parts=[];
-  for(const b of blobs)parts.push({inline_data:{mime_type:"image/jpeg",data:await b64(b)}});
-  parts.push({text:prompt});
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts}]})});
-  if(!r.ok)throw new Error("gemini "+r.status);
-  const j=await r.json();
-  return j.candidates[0].content.parts.map(p=>p.text||"").join("");
+const WORKER_URL="https://YOUR-WORKER.workers.dev"; // paste your Cloudflare Worker address here
+async function callWorker(payload){
+  if(WORKER_URL.includes("YOUR-WORKER")){const e=new Error("nosetup");e.code="nosetup";throw e}
+  const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error("worker "+r.status);
+  return (await r.json()).text||"";
+}
+async function readPhotos(blobs){const imgs=[];for(const b of blobs)imgs.push(await b64(b));return callWorker({task:"ocr",images:imgs})}
+async function workerCards(cat,notes){
+  const t=await callWorker({task:"cards",cat,notes}),a=JSON.parse(t.replace(/```json|```/g,"").trim());
+  return (Array.isArray(a)?a:[]).filter(c=>c&&c.q&&c.a).slice(0,10).map(c=>({q:String(c.q),a:String(c.a)}));
 }
 async function gemini(key,cat,notes){
   const prompt=`You are a ${cat} exam tutor. From the study notes below, write exactly 10 flashcards as question-and-answer pairs. Questions must be specific and exam-style; answers must be short and accurate. Reply with only a JSON array like [{"q":"...","a":"..."}].\n\nNOTES:\n${notes.slice(0,12000)}`;
