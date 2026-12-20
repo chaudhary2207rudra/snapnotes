@@ -3,47 +3,40 @@
 <head>
 <meta charset="utf-8">
 <title>SnapNotes</title>
-<meta name="claude:search" content="SnapNotes is a mobile flashcard study app for Indian students preparing for CBSE, NEET, JEE and UPSC. Paste notes, turn them into question-and-answer cards, flip through them and track progress. White background with indigo and amber accents. Similar to Anki or Quizlet.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2D2B8F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SnapNotes"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="description" content="SnapNotes is a free flashcard app for CBSE, NEET, JEE, UPSC, UP TGT and UP PGT students. Snap or type your notes and study them as flashcards.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2D2B8F">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SnapNotes">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--surface:#F4F3FB;--ink:#1B1A3F;--muted:#6B6A8C;--indigo:#2D2B8F;--indigo-d:#1E1C6B;--amber:#F5A524;--amber-l:#FFF3DC;--line:#E3E2F2;--good:#1F8F5F;--bad:#C2410C;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14132E;--surface:#1E1D44;--ink:#F1F0FF;--muted:#A9A8CC;--indigo:#8E8CFF;--indigo-d:#B4B2FF;--amber-l:#3A2D10;--line:#34336A}}
-:root[data-theme="dark"]{--bg:#14132E;--surface:#1E1D44;--ink:#F1F0FF;--muted:#A9A8CC;--indigo:#8E8CFF;--indigo-d:#B4B2FF;--amber-l:#3A2D10;--line:#34336A}
+:root{--bg:#fff;--surface:#F4F3FB;--ink:#1B1A3F;--muted:#6B6A8C;--indigo:#2D2B8F;--indigo-d:#1E1C6B;--amber:#F5A524;--amber-l:#FFF3DC;--line:#E3E2F2;--good:#1F8F5F;--bad:#C2410C}
+@media (prefers-color-scheme:dark){:root{--bg:#14132E;--surface:#1E1D44;--ink:#F1F0FF;--muted:#A9A8CC;--indigo:#8E8CFF;--indigo-d:#B4B2FF;--amber-l:#3A2D10;--line:#34336A}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{overscroll-behavior-y:none}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Hind,system-ui,sans-serif;font-size:16px;line-height:1.5}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Hind,system-ui,sans-serif;overscroll-behavior-y:none}
 h1,h2,h3{font-family:'Bricolage Grotesque',Hind,sans-serif;margin:0;line-height:1.15}
-main{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;color:var(--indigo)}
-.logo span{color:var(--amber)}
-.pill{font-size:13px;background:var(--amber-l);color:var(--ink);border-radius:99px;padding:4px 12px;font-weight:600}
+.logo{font:800 24px 'Bricolage Grotesque',sans-serif;color:var(--indigo)}.logo span{color:var(--amber)}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-weight:600;min-height:48px}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.btn{background:var(--indigo);color:#fff;width:100%}
-.btn:hover{background:var(--indigo-d)}
+.btn{background:var(--indigo);color:#fff;width:100%}.btn:hover{background:var(--indigo-d)}
 .btn.amber{background:var(--amber);color:#1B1A3F}
 .btn.ghost{background:transparent;color:var(--indigo);border:2px solid var(--indigo)}
 .btn[disabled]{opacity:.6;cursor:wait}
 .link{background:none;color:var(--indigo);padding:8px 0;min-height:0;width:auto}
-.deck{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--bg)}
-.deck .info{flex:1;min-width:0}
-.deck h3{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.deck .info{flex:1;min-width:0}.deck h3{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .deck small{color:var(--muted)}
 .tag{display:inline-block;font-size:12px;font-weight:600;background:var(--surface);color:var(--indigo);border-radius:6px;padding:1px 8px;margin-right:6px}
 .deck .go{width:auto;padding:10px 16px;min-height:44px}
 .x{background:none;color:var(--muted);padding:6px 8px;min-height:44px;width:auto;font-size:18px}
-h2{font-size:26px;margin-bottom:6px}
-.sub{color:var(--muted);margin:0 0 16px}
-label{display:block;font-weight:600;margin:14px 0 6px}
+h2{font-size:26px;margin-bottom:6px}.sub{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:600;margin:16px 0 6px}
 select,input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px}
-textarea{min-height:220px;resize:vertical}
+textarea{min-height:130px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .err{color:var(--bad);font-size:14px;margin:8px 0;min-height:20px}
-.note{font-size:13px;color:var(--muted);margin-top:8px}
 .bar{height:10px;background:var(--surface);border-radius:99px;overflow:hidden;margin:6px 0 4px}
 .bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .3s}
 .row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
@@ -52,15 +45,13 @@ textarea{min-height:220px;resize:vertical}
 .card.flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:auto}
 .front{background:var(--indigo);color:#fff}
-.back{background:var(--amber-l);border:2px solid var(--amber);color:var(--ink);transform:rotateY(180deg)}
-.face b{font-size:12px;letter-spacing:.02em;opacity:.8;margin-bottom:10px}
-.face p{margin:0;font-family:'Bricolage Grotesque',Hind,sans-serif;font-weight:600;font-size:20px;line-height:1.35}
+.back{background:var(--amber-l);border:2px solid var(--amber);transform:rotateY(180deg)}
+.face b{font-size:12px;opacity:.8;margin-bottom:10px}
+.face p{margin:0;font:600 20px/1.35 'Bricolage Grotesque',Hind,sans-serif}
 .face em{font-style:normal;font-size:13px;opacity:.7;margin-top:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .got{background:var(--good);color:#fff}.again{background:var(--bad);color:#fff}
-.done{text-align:center;padding:30px 10px}.done h2{margin-bottom:8px}
-.big{font-family:'Bricolage Grotesque',sans-serif;font-size:56px;font-weight:800;color:var(--indigo);text-align:center}
-.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}.thumbs img{height:64px;border-radius:8px;border:1.5px solid var(--line)}
+.done{text-align:center;padding:30px 10px}
+.big{font:800 56px 'Bricolage Grotesque',sans-serif;color:var(--indigo)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
 </style>
@@ -68,139 +59,117 @@ textarea{min-height:220px;resize:vertical}
 <body>
 <main id="app"></main>
 <script>
-const CATS=["CBSE Class 10","CBSE Class 12","NEET","JEE","UPSC","College"];
+const CATS=["CBSE Class 10","CBSE Class 12","NEET","JEE","UPSC","UP TGT","UP PGT","College"];
 const SAMPLE={id:"sample",sample:true,title:"Sample: Cell Biology Basics",cat:"NEET",cards:[
-["Which organelle is called the powerhouse of the cell?","Mitochondria. It produces most of the cell’s ATP through aerobic respiration."],
-["Who proposed the fluid mosaic model of the plasma membrane?","Singer and Nicolson, in 1972."],
-["Which cell organelle has its own DNA and ribosomes besides the nucleus?","Mitochondria and chloroplasts. They are semi-autonomous organelles."],
-["What is the function of the Golgi apparatus?","It modifies, sorts, packages and secretes proteins and lipids."],
-["Name the site of protein synthesis in a cell.","Ribosomes (70S in prokaryotes, 80S in eukaryotes)."],
-["Which organelles contain hydrolytic enzymes and are called ‘suicide bags’?","Lysosomes."]].map(([q,a])=>({q,a}))};
+["Which organelle is called the powerhouse of the cell?","Mitochondria. It makes most of the cell’s ATP."],
+["Who proposed the fluid mosaic model of the cell membrane?","Singer and Nicolson, in 1972."],
+["Which organelles have their own DNA besides the nucleus?","Mitochondria and chloroplasts."],
+["What does the Golgi apparatus do?","It modifies, sorts and packages proteins and lipids."],
+["Where does protein synthesis happen in a cell?","On ribosomes."],
+["Which organelles are called ‘suicide bags’?","Lysosomes."]].map(([q,a])=>({q,a}))};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let decks=load("sn_decks",[]);
-const persist=()=>save("sn_decks",decks);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let decks=[];try{decks=JSON.parse(localStorage.getItem("sn_decks")||"[]")}catch(e){}
+const persist=()=>{try{localStorage.setItem("sn_decks",JSON.stringify(decks))}catch(e){}};
 
 /* ---------- Home ---------- */
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;const b=$("#inst");if(b)b.classList.remove("hide")});
 function home(){
   const all=[SAMPLE,...decks];
-  $("#app").innerHTML=`<header><div class="logo">Snap<span>Notes</span></div><span class="pill">100% free</span></header>
-  <h2>Your decks</h2><p class="sub">Saved on this device. Tap a deck to start studying.</p>
+  $("#app").innerHTML=`<header><div class="logo">Snap<span>Notes</span></div></header>
+  <h2>Your decks</h2><p class="sub">Saved on this device. Tap Study to begin.</p>
   ${all.map(d=>`<div class="deck"><div class="info"><h3>${esc(d.title)}</h3><small><span class="tag">${esc(d.cat)}</span>${d.cards.length} cards</small></div>
   <button class="btn go" data-study="${d.id}">Study</button>${d.sample?"":`<button class="x" aria-label="Delete deck" data-del="${d.id}">✕</button>`}</div>`).join("")}
   <button class="btn amber" id="new" style="margin-top:8px">+ Create New Deck</button>
-  <button class="btn ghost hide" id="inst" style="margin-top:10px">Install SnapNotes app</button>
-  <p class="note hide" id="ios">On iPhone: tap Share, then Add to Home Screen to install SnapNotes.</p>`;
+  <button class="btn ghost hide" id="inst" style="margin-top:10px">Install SnapNotes app</button>`;
   $("#new").onclick=create;
   if(deferred)$("#inst").classList.remove("hide");
   $("#inst").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("#inst").classList.add("hide")};
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  if(ios&&!standalone)$("#ios").classList.remove("hide");
   document.querySelectorAll("[data-study]").forEach(b=>b.onclick=()=>study(all.find(d=>d.id==b.dataset.study)));
-  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.dataset.armed){decks=decks.filter(d=>d.id!=b.dataset.del);persist();home()} else {b.dataset.armed=1;b.textContent="Delete?";b.style.color="var(--bad)"} });
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.armed){decks=decks.filter(d=>d.id!=b.dataset.del);persist();home()}
+    else{b.dataset.armed=1;b.textContent="Delete?";b.style.color="var(--bad)"}});
 }
 
-/* ---------- Create ---------- */
+/* ---------- Create: only category, title, notes, camera ---------- */
 function create(){
   $("#app").innerHTML=`<header><div class="logo">Snap<span>Notes</span></div><button class="link" id="back">Back</button></header>
-  <h2>Create new deck</h2><p class="sub">Paste your notes and we’ll turn them into 10 flashcards.</p>
+  <h2>Create new deck</h2>
   <label for="cat">Exam category</label><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
   <label for="title">Deck title</label><input id="title" maxlength="60" placeholder="e.g. Chapter 5: Human Digestion">
-  <label>Photo of your notes</label>
-  <div id="snap"><div class="two"><button type="button" class="btn amber" id="cam">📷 Snap notes</button><button type="button" class="btn ghost" id="pick">Upload photo</button></div>
+  <label for="notes">Study notes</label><textarea id="notes" placeholder="Type or paste your notes, or snap a photo"></textarea>
+  <div class="two"><button type="button" class="btn amber" id="cam">📷 Snap notes</button><button type="button" class="btn ghost" id="pick">Upload photo</button></div>
   <input type="file" id="f1" accept="image/*" capture="environment" class="hide"><input type="file" id="f2" accept="image/*" multiple class="hide">
-  <div class="thumbs" id="thumbs"></div><div class="note" id="snapmsg" role="status">Photograph handwritten or printed notes (up to 4 photos). The app reads the text for you.</div></div>
-  <textarea id="notes" class="hide" aria-hidden="true" tabindex="-1"></textarea>
   <div class="err" id="err" role="alert"></div>
-  <button class="btn" id="gen">Generate Flashcards with AI</button>
-  `;
+  <button class="btn" id="gen">Generate Flashcards with AI</button>`;
   $("#back").onclick=home;
-  initSnap();
-  $("#gen").onclick=async()=>{
+  $("#cam").onclick=()=>$("#f1").click();$("#pick").onclick=()=>$("#f2").click();
+  const scan=async files=>{
+    files=[...files].slice(0,4);if(!files.length)return;
+    const cam=$("#cam"),pick=$("#pick"),err=$("#err");err.textContent="";
+    cam.disabled=pick.disabled=true;cam.textContent="Reading…";
+    try{
+      const blobs=[];for(const f of files)blobs.push(await shrink(f));
+      const text=await readPhotos(blobs,p=>{cam.textContent="Reading "+p+"%"});
+      if(!text)err.textContent="Couldn’t read any text. Retake the photo in good light with the page flat.";
+      else{const ta=$("#notes");ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+text}
+    }catch(e){err.textContent=e&&e.code==="offline"?"Connect to the internet once so the photo reader can load, then try again.":"Couldn’t read the photo. Try again."}
+    cam.disabled=pick.disabled=false;cam.textContent="📷 Snap notes";$("#f1").value="";$("#f2").value="";
+  };
+  $("#f1").onchange=e=>scan(e.target.files);$("#f2").onchange=e=>scan(e.target.files);
+  $("#gen").onclick=()=>{
     const title=$("#title").value.trim(),notes=$("#notes").value.trim(),cat=$("#cat").value,err=$("#err");
     if(!title){err.textContent="Add a deck title.";return}
-    if(notes.length<80){err.textContent="Snap a clear photo of your notes first.";return}
-    err.textContent="";
-    const b=$("#gen");b.disabled=true;b.textContent="Generating cards…";
-    let cards=null,used="AI";
-    try{cards=await workerCards(cat,notes)}catch(e){cards=null}
-    if(!cards||!cards.length){cards=local(notes);used="local"}
-    if(!cards.length){err.textContent="Couldn’t find enough facts in these notes. Try pasting longer, full-sentence notes.";b.disabled=false;b.textContent="Generate Flashcards with AI";return}
-    const d={id:"d"+Date.now(),title,cat,cards};decks.unshift(d);persist();
-    study(d,"");
+    if(notes.length<40){err.textContent="Add more notes: type, paste or snap a photo.";return}
+    const cards=makeCards(notes);
+    if(!cards.length){err.textContent="Couldn’t find enough facts. Use full sentences like “X is Y”.";return}
+    const d={id:"d"+Date.now(),title,cat,cards};decks.unshift(d);persist();study(d);
   };
 }
-async function initSnap(){
-  const OCR_PROMPT="Transcribe all the study notes in these photos into plain text, in reading order. Keep headings, formulas and lists. Do not add, summarise or explain anything. If no readable text is visible, reply exactly NO_TEXT. Output only the transcription.";
-  let sample=null,ok=false;
-  const msg=$("#snapmsg"),ta=$("#notes");
-  $("#cam").onclick=()=>$("#f1").click();
-  $("#pick").onclick=()=>$("#f2").click();
-  try{if(window.claude){sample=await claude.use("sample");ok=!!(sample&&(await sample.limits()).images)}}catch(e){}
-  const run=async files=>{
-    files=[...files].slice(0,4);if(!files.length)return;
-    const th=$("#thumbs");th.innerHTML="";const blobs=[];
-    for(const f of files){const b=await shrink(f);blobs.push(b);const im=new Image();im.src=URL.createObjectURL(b);im.alt="Captured notes";th.appendChild(im)}
-    msg.textContent="Reading your notes…";$("#cam").disabled=$("#pick").disabled=true;
-    try{
-      const text=ok?(await sample(OCR_PROMPT,{images:blobs,cache:false})).text:await readPhotos(blobs);
-      const t=(text||"").trim();
-      if(!t||t==="NO_TEXT")msg.textContent="Couldn’t read any text. Retake the photo in good light with the page flat and filling the frame.";
-      else{ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;msg.textContent="Notes read. Now generate your flashcards."}
-    }catch(e){msg.textContent=e&&e.code==="nosetup"?"This app isn’t connected to its photo reader yet. Ask the app owner to finish setup.":e&&e.code==="not_granted"?"Allow Claude to read photos to use Snap notes.":"Couldn’t read the photo right now. Try again."}
-    $("#cam").disabled=$("#pick").disabled=false;$("#f1").value="";$("#f2").value="";
-  };
-  $("#f1").onchange=e=>run(e.target.files);$("#f2").onchange=e=>run(e.target.files);
-}
-function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),"image/jpeg",.85)};img.onerror=()=>res(file);img.src=u})}
-const b64=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.readAsDataURL(b)});
-const WORKER_URL="https://YOUR-WORKER.workers.dev"; // paste your Cloudflare Worker address here
-async function callWorker(payload){
-  if(WORKER_URL.includes("YOUR-WORKER")){const e=new Error("nosetup");e.code="nosetup";throw e}
-  const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  if(!r.ok)throw new Error("worker "+r.status);
-  return (await r.json()).text||"";
-}
-async function readPhotos(blobs){const imgs=[];for(const b of blobs)imgs.push(await b64(b));return callWorker({task:"ocr",images:imgs})}
-async function workerCards(cat,notes){
-  const t=await callWorker({task:"cards",cat,notes}),a=JSON.parse(t.replace(/```json|```/g,"").trim());
-  return (Array.isArray(a)?a:[]).filter(c=>c&&c.q&&c.a).slice(0,10).map(c=>({q:String(c.q),a:String(c.a)}));
-}
-async function gemini(key,cat,notes){
-  const prompt=`You are a ${cat} exam tutor. From the study notes below, write exactly 10 flashcards as question-and-answer pairs. Questions must be specific and exam-style; answers must be short and accurate. Reply with only a JSON array like [{"q":"...","a":"..."}].\n\nNOTES:\n${notes.slice(0,12000)}`;
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json"}})});
-  if(!r.ok)throw new Error("bad");
-  const j=await r.json();const t=j.candidates[0].content.parts[0].text.replace(/```json|```/g,"").trim();
-  return JSON.parse(t).filter(c=>c.q&&c.a).slice(0,10).map(c=>({q:String(c.q),a:String(c.a)}));
-}
-function local(notes){
-  const sents=notes.replace(/\s+/g," ").split(/(?<=[.!?।])\s+|\n+/).map(s=>s.trim()).filter(s=>s.split(" ").length>=5);
-  const out=[];
+function makeCards(text){
+  const sents=text.replace(/\s+/g," ").split(/(?<=[.!?।])\s+/).map(s=>s.trim()).filter(s=>s.split(" ").length>=5),out=[];
   for(const s of sents){
-    const m=s.match(/^(.{3,60}?)\s+(is|are|was|were|means|refers to|is called|are called)\s+(.{8,})$/i);
-    if(m){out.push({q:`${/^(is|are)$/i.test(m[2])||/^(was|were)$/i.test(m[2])?"What "+m[2].toLowerCase():"What "+m[2].toLowerCase()} ${m[1]}?`.replace(/^What (is|are|was|were) (.*)\?$/,"What $1 $2?"),a:cap(m[3].replace(/[.]$/,""))+"."});}
+    const m=s.match(/^(.{3,60}?)\s+(is|are|was|were|means)\s+(.{8,})$/i);
+    if(m){const v=m[2].toLowerCase();out.push({q:v==="means"?`What does ${m[1]} mean?`:`What ${v} ${m[1]}?`,a:cap(m[3].replace(/\.$/,""))+"."})}
     else{const w=s.split(" ").filter(x=>x.replace(/\W/g,"").length>6).sort((a,b)=>b.length-a.length)[0];
-      if(w)out.push({q:"Fill in the blank: "+s.replace(w,"_____"),a:w.replace(/[^\w\u0900-\u097F-]/g,"")});}
+      if(w)out.push({q:"Fill in the blank: "+s.replace(w,"_____"),a:w.replace(/[^\w\u0900-\u097F-]/g,"")})}
     if(out.length>=10)break;
   }
   return out;
 }
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- Photo reading (on the phone, no key) ---------- */
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),"image/jpeg",.9)};
+  img.onerror=()=>res(file);img.src=u})}
+let tess=null;
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();
+  return tess||(tess=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=()=>{tess=null;const e=new Error("offline");e.code="offline";rej(e)};document.head.appendChild(s)}));
+}
+async function readPhotos(blobs,progress){
+  await loadTess();const out=[];
+  for(let i=0;i<blobs.length;i++){
+    const r=await Tesseract.recognize(blobs[i],"eng",{logger:m=>{if(m.status==="recognizing text")progress(Math.round(((i+m.progress)/blobs.length)*100))}});
+    out.push((r.data.text||"").trim());
+  }
+  const t=out.filter(Boolean).join("\n\n");return t.length>20?t:"";
+}
 
 /* ---------- Study ---------- */
-function study(d,banner){
-  let queue=d.cards.map((_,i)=>i),mastered=0,again=0;
+function study(d){
+  const queue=d.cards.map((_,i)=>i);let mastered=0,again=0;
   function render(){
     const total=d.cards.length,pct=Math.round(mastered/total*100);
     const head=`<header><div class="logo">Snap<span>Notes</span></div><button class="link" id="back">Decks</button></header>
-    <h3>${esc(d.title)}</h3>${banner?`<p class="note">${esc(banner)}</p>`:""}
+    <h3>${esc(d.title)}</h3>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <div class="row"><span>${mastered} of ${total} mastered</span><span>${again} to review</span></div>`;
     if(!queue.length){
-      $("#app").innerHTML=head+`<div class="done"><div class="big">${pct}%</div><h2>Deck complete</h2><p class="sub">You marked all ${total} cards as known. Great work.</p><button class="btn" id="again">Study again</button></div>`;
-      $("#again").onclick=()=>study(d);
+      $("#app").innerHTML=head+`<div class="done"><div class="big">${pct}%</div><h2>Deck complete</h2><p class="sub">You know all ${total} cards. Great work.</p><button class="btn" id="redo">Study again</button></div>`;
+      $("#redo").onclick=()=>study(d);
     }else{
       const c=d.cards[queue[0]];
       $("#app").innerHTML=head+`<div class="scene"><div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
@@ -216,9 +185,6 @@ function study(d,banner){
   }
   render();
 }
-
-let deferred=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;const b=document.getElementById("inst");if(b)b.classList.remove("hide")});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 home();
 </script>
