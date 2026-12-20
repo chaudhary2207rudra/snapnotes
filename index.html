@@ -52,6 +52,13 @@ textarea{min-height:130px;resize:vertical}
 .got{background:var(--good);color:#fff}.again{background:var(--bad);color:#fff}
 .done{text-align:center;padding:30px 10px}
 .big{font:800 56px 'Bricolage Grotesque',sans-serif;color:var(--indigo)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0}
+.map-root{background:var(--indigo);color:#fff;border-radius:16px;padding:18px;text-align:center;font:700 20px 'Bricolage Grotesque',sans-serif;margin:20px 0}
+.map-branches{display:grid;grid-template-columns:1fr;gap:12px}
+.map-branch{border:1.5px solid var(--line);border-left:5px solid var(--amber);border-radius:14px;padding:14px;background:var(--surface)}
+.map-branch h3{font-size:17px;color:var(--indigo)}
+.map-branch ul{margin:8px 0 0;padding-left:20px}
+.map-branch li{margin:4px 0}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
 </style>
@@ -80,31 +87,37 @@ function home(){
   const all=[SAMPLE,...decks];
   $("#app").innerHTML=`<header><div class="logo">Snap<span>Notes</span></div></header>
   <h2>Your decks</h2><p class="sub">Saved on this device. Tap Study to begin.</p>
-  ${all.map(d=>`<div class="deck"><div class="info"><h3>${esc(d.title)}</h3><small><span class="tag">${esc(d.cat)}</span>${d.cards.length} cards</small></div>
+  ${all.map(d=>`<div class="deck"><div class="info"><h3>${esc(d.title)}</h3><small><span class="tag">${esc(d.cat)}</span>${d.kind==="mindmap"?"Mind map":`${d.cards.length} cards`}</small></div>
   <button class="btn go" data-study="${d.id}">Study</button>${d.sample?"":`<button class="x" aria-label="Delete deck" data-del="${d.id}">✕</button>`}</div>`).join("")}
   <button class="btn amber" id="new" style="margin-top:8px">+ Create New Deck</button>
   <button class="btn ghost hide" id="inst" style="margin-top:10px">Install SnapNotes app</button>`;
   $("#new").onclick=create;
   if(deferred)$("#inst").classList.remove("hide");
   $("#inst").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("#inst").classList.add("hide")};
-  document.querySelectorAll("[data-study]").forEach(b=>b.onclick=()=>study(all.find(d=>d.id==b.dataset.study)));
+  document.querySelectorAll("[data-study]").forEach(b=>b.onclick=()=>{const d=all.find(x=>x.id==b.dataset.study);d.kind==="mindmap"?mindMap(d):study(d)});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
     if(b.dataset.armed){decks=decks.filter(d=>d.id!=b.dataset.del);persist();home()}
     else{b.dataset.armed=1;b.textContent="Delete?";b.style.color="var(--bad)"}});
 }
 
-/* ---------- Create: only category, title, notes, camera ---------- */
+/* ---------- Create ---------- */
 function create(){
   $("#app").innerHTML=`<header><div class="logo">Snap<span>Notes</span></div><button class="link" id="back">Back</button></header>
   <h2>Create new deck</h2>
   <label for="cat">Exam category</label><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
   <label for="title">Deck title</label><input id="title" maxlength="60" placeholder="e.g. Chapter 5: Human Digestion">
+  <label for="mode">Study aid</label><select id="mode"><option value="cards">AI flashcards</option><option value="mindmap">AI mind map</option></select>
+  <p class="hint">Generated in English.</p>
   <label for="notes">Study notes</label><textarea id="notes" placeholder="Type or paste your notes, or snap a photo"></textarea>
   <div class="two"><button type="button" class="btn amber" id="cam">📷 Snap notes</button><button type="button" class="btn ghost" id="pick">Upload photo</button></div>
   <input type="file" id="f1" accept="image/*" capture="environment" class="hide"><input type="file" id="f2" accept="image/*" multiple class="hide">
+  <label for="aiUrl">AI worker URL</label><input id="aiUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://your-worker.workers.dev">
+  <p class="hint">Required for AI generation. Notes are sent to this worker; don’t include private information.</p>
   <div class="err" id="err" role="alert"></div>
-  <button class="btn" id="gen">Generate Flashcards with AI</button>`;
+  <button class="btn" id="gen">Generate AI Flashcards</button>`;
   $("#back").onclick=home;
+  $("#aiUrl").value=localStorage.getItem("sn_ai_worker_url")||"";
+  $("#mode").onchange=()=>{$("#gen").textContent=$("#mode").value==="mindmap"?"Generate AI Mind Map":"Generate AI Flashcards"};
   $("#cam").onclick=()=>$("#f1").click();$("#pick").onclick=()=>$("#f2").click();
   const scan=async files=>{
     files=[...files].slice(0,4);if(!files.length)return;
@@ -119,25 +132,40 @@ function create(){
     cam.disabled=pick.disabled=false;cam.textContent="📷 Snap notes";$("#f1").value="";$("#f2").value="";
   };
   $("#f1").onchange=e=>scan(e.target.files);$("#f2").onchange=e=>scan(e.target.files);
-  $("#gen").onclick=()=>{
+  $("#gen").onclick=async()=>{
     const title=$("#title").value.trim(),notes=$("#notes").value.trim(),cat=$("#cat").value,err=$("#err");
     if(!title){err.textContent="Add a deck title.";return}
     if(notes.length<40){err.textContent="Add more notes: type, paste or snap a photo.";return}
-    const cards=makeCards(notes);
-    if(!cards.length){err.textContent="Couldn’t find enough facts. Use full sentences like “X is Y”.";return}
-    const d={id:"d"+Date.now(),title,cat,cards};decks.unshift(d);persist();study(d);
+    const url=$("#aiUrl").value.trim(),kind=$("#mode").value,button=$("#gen");
+    try{
+      if(!url||new URL(url).protocol!=="https:")throw new Error("Enter your deployed HTTPS AI worker URL.");
+      localStorage.setItem("sn_ai_worker_url",url);
+      button.disabled=true;button.textContent="Generating…";err.textContent="";
+      const result=await generateWithAI(url,{task:kind==="mindmap"?"mindmap":"cards",notes,cat});
+      const d=kind==="mindmap"?{id:"d"+Date.now(),title,cat,kind,map:result}:{id:"d"+Date.now(),title,cat,cards:result};
+      decks.unshift(d);persist();kind==="mindmap"?mindMap(d):study(d);
+    }catch(e){err.textContent=e.message||"AI generation failed. Check the worker URL and try again."}
+    finally{button.disabled=false;button.textContent=kind==="mindmap"?"Generate AI Mind Map":"Generate AI Flashcards"}
   };
 }
-function makeCards(text){
-  const sents=text.replace(/\s+/g," ").split(/(?<=[.!?।])\s+/).map(s=>s.trim()).filter(s=>s.split(" ").length>=5),out=[];
-  for(const s of sents){
-    const m=s.match(/^(.{3,60}?)\s+(is|are|was|were|means)\s+(.{8,})$/i);
-    if(m){const v=m[2].toLowerCase();out.push({q:v==="means"?`What does ${m[1]} mean?`:`What ${v} ${m[1]}?`,a:cap(m[3].replace(/\.$/,""))+"."})}
-    else{const w=s.split(" ").filter(x=>x.replace(/\W/g,"").length>6).sort((a,b)=>b.length-a.length)[0];
-      if(w)out.push({q:"Fill in the blank: "+s.replace(w,"_____"),a:w.replace(/[^\w\u0900-\u097F-]/g,"")})}
-    if(out.length>=10)break;
+async function generateWithAI(url,request){
+  let response;
+  try{response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)})}
+  catch(e){throw new Error("Couldn’t reach the AI worker. Check its URL and internet connection.")}
+  let payload;try{payload=await response.json()}catch(e){throw new Error("The AI worker returned an invalid response.")}
+  if(!response.ok)throw new Error(payload.error||"AI generation failed. Check the worker setup and try again.");
+  let result;try{result=JSON.parse(payload.text)}catch(e){throw new Error("The AI returned content that couldn’t be read. Please try again.")}
+  if(request.task==="cards"){
+    const cards=Array.isArray(result)?result.filter(c=>c&&typeof c.q==="string"&&typeof c.a==="string"&&c.q.trim()&&c.a.trim()):[];
+    if(!cards.length)throw new Error("The AI did not return valid flashcards. Please try again.");
+    return cards;
   }
-  return out;
+  if(!result||typeof result.title!=="string"||!Array.isArray(result.branches)||!result.branches.length)
+    throw new Error("The AI did not return a valid mind map. Please try again.");
+  const branches=result.branches.filter(b=>b&&typeof b.label==="string"&&b.label.trim())
+    .map(b=>({label:b.label.trim(),children:Array.isArray(b.children)?b.children.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()):[]}));
+  if(!branches.length)throw new Error("The AI did not return a valid mind map. Please try again.");
+  return {title:result.title.trim(),branches};
 }
 
 /* ---------- Photo reading (on the phone, no key) ---------- */
@@ -159,6 +187,13 @@ async function readPhotos(blobs,progress){
 }
 
 /* ---------- Study ---------- */
+function mindMap(d){
+  const branches=d.map.branches.map(b=>`<section class="map-branch"><h3>${esc(b.label)}</h3>${b.children.length?`<ul>${b.children.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</section>`).join("");
+  $("#app").innerHTML=`<header><div class="logo">Snap<span>Notes</span></div><button class="link" id="back">Decks</button></header>
+    <h3>${esc(d.title)}</h3><p class="sub">AI mind map · English</p>
+    <div class="map-root">${esc(d.map.title||d.title)}</div><div class="map-branches">${branches}</div>`;
+  $("#back").onclick=home;
+}
 function study(d){
   const queue=d.cards.map((_,i)=>i);let mastered=0,again=0;
   function render(){
